@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Star Heart Story</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0; background:#000; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  height:100vh; font-family:system-ui, Arial, sans-serif; color:#fff;
+}
+#box{
+  width:360px; max-width:96vw; height:600px; max-height:96vh;
+  border-radius:22px; position:relative; overflow:hidden;
+  background:radial-gradient(circle at top, #050505, #000);
+  padding:18px; text-align:center;
+}
+
+/* ===== Stars (realistic glow) ===== */
+.star{
+  position:absolute; border-radius:50%;
+  background:radial-gradient(circle, #fff 0%, #fff 30%, rgba(255,255,255,.2) 60%, rgba(255,255,255,0) 70%);
+  animation:twinkle 2.5s infinite ease-in-out;
+}
+@keyframes twinkle{
+  0%{opacity:.2; transform:scale(.7)}
+  50%{opacity:1; transform:scale(1)}
+  100%{opacity:.3; transform:scale(.8)}
+}
+
+/* ===== Subtle strips ===== */
+.strip{
+  position:absolute; width:3px; height:48px; opacity:.7;
+  background:linear-gradient(180deg,#ff7ac8,#ff1493);
+  filter:blur(.2px);
+  animation:stripMove linear infinite;
+}
+@keyframes stripMove{ from{top:620px} to{top:-60px} }
+
+/* ===== Hearts (glow + curve) ===== */
+.heart{
+  position:absolute; width:16px; height:16px;
+  background:#ff2b6a;
+  filter:drop-shadow(0 0 6px rgba(255,60,120,.8));
+  clip-path:polygon(50% 0%,100% 35%,80% 100%,50% 78%,20% 100%,0% 35%);
+  animation:heartFly 3.6s linear forwards;
+}
+@keyframes heartFly{
+  0%{transform:translate(0,0) scale(.9); opacity:1}
+  50%{transform:translate(20px,-350px) scale(1)}
+  100%{transform:translate(-10px,-720px) scale(1.1); opacity:0}
+}
+
+/* ===== Pages ===== */
+.page{display:none}
+.active{display:block}
+
+h3,h2{margin:10px 0 16px}
+button{
+  margin:8px; padding:10px 18px; border:0; border-radius:14px;
+  background:#ff1493; color:#fff; font-size:14px;
+}
+
+/* ===== Popup ===== */
+#popup{
+  position:absolute; left:50%; bottom:110px; transform:translateX(-50%);
+  background:#ff3b3b; padding:10px 18px; border-radius:16px;
+  display:none; box-shadow:0 10px 30px rgba(0,0,0,.4);
+}
+</style>
+</head>
+
+<body>
+<div id="box">
+  <div id="popup"></div>
+
+  <!-- PAGE 1 -->
+  <div class="page active" id="p1">
+    <h3>Hello my frnd,<br/>kaise ho?</h3>
+    <button onclick="page1('ok')">Theek hu</button>
+    <button onclick="page1('no')">Nahi theek hu</button>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div class="page" id="p2">
+    <h3>Sonakshi kya hai?</h3>
+    <button onclick="optClick(1)">Pagal</button>
+    <button onclick="optClick(2)">Cute</button>
+    <button onclick="optClick(3)">Super Cute</button>
+    <button onclick="optClick(4)">Overloaded Cutie</button>
+    <br/>
+    <button id="nextBtn" style="display:none" onclick="goLast()">Next</button>
+  </div>
+
+  <!-- PAGE 3 -->
+  <div class="page" id="p3">
+    <h2>Have a good day<br/>Sonakshi ❤️</h2>
+  </div>
+</div>
+
+<script>
+const box=document.getElementById('box');
+const popup=document.getElementById('popup');
+const p1=document.getElementById('p1');
+const p2=document.getElementById('p2');
+const p3=document.getElementById('p3');
+const nextBtn=document.getElementById('nextBtn');
+
+let clicked=[false,false,false,false];
+
+/* ===== Stars ===== */
+for(let i=0;i<110;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  const size=Math.random()*2+1;
+  s.style.width=s.style.height=size+'px';
+  s.style.left=Math.random()*360+'px';
+  s.style.top=Math.random()*600+'px';
+  s.style.animationDelay=(Math.random()*2)+'s';
+  box.appendChild(s);
+}
+
+/* ===== Strips ===== */
+for(let i=0;i<8;i++){
+  const st=document.createElement('div');
+  st.className='strip';
+  st.style.left=Math.random()*360+'px';
+  st.style.animationDuration=(3+Math.random()*3)+'s';
+  box.appendChild(st);
+}
+
+/* ===== Hearts engine ===== */
+let heartTimer=null;
+function hearts(rate){
+  clearInterval(heartTimer);
+  heartTimer=setInterval(()=>{
+    const h=document.createElement('div');
+    h.className='heart';
+    h.style.left=(Math.random()*330)+'px';
+    h.style.bottom='0px';
+    box.appendChild(h);
+    setTimeout(()=>h.remove(),3800);
+  },rate);
+}
+hearts(650);
+
+/* ===== Popup ===== */
+function show(msg){
+  popup.innerText=msg;
+  popup.style.display='block';
+  setTimeout(()=>popup.style.display='none',2000);
+}
+
+/* ===== Page logic ===== */
+function page1(v){
+  if(v==='no'){ show('I am sorry 😔'); }
+  else{
+    p1.classList.remove('active');
+    p2.classList.add('active');
+  }
+}
+
+function optClick(n){
+  clicked[n-1]=true;
+  if(n===1) show('Nahi ho 😅');
+  if(n===2) show('Aapke sochne se zyada cute ho 💖');
+  if(n===3) show('Bilkul sahi sochte ho 😍');
+  if(n===4) show('Pagal ho 🤯');
+  if(clicked.every(v=>v)) nextBtn.style.display='inline-block';
+}
+
+function goLast(){
+  p2.classList.remove('active');
+  p3.classList.add('active');
+  hearts(220); // EXTRA heart rain on last page
+}
+</script>
+</body>
+</html>
